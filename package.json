@@ -1,0 +1,24 @@
+{
+  "name": "garden-map",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Quản lý sơ đồ vườn hồng",
+  "type": "module",
+  "engines": {
+    "node": ">=22.5"
+  },
+  "workspaces": [
+    "server",
+    "client"
+  ],
+  "scripts": {
+    "setup": "node scripts/setup-env.js && npm install",
+    "dev": "concurrently -n api,web -c green,magenta \"npm run dev -w server\" \"npm run dev -w client\"",
+    "build": "npm run build -w client",
+    "start": "npm run start -w server",
+    "db:seed": "npm run seed -w server"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.0"
+  }
+}

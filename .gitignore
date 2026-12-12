@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.env
+.env.local
+client/.env
+client/.env.local
+server/data/*.db
+server/data/*.db-*
+server/uploads/
+.DS_Store
+*.log
