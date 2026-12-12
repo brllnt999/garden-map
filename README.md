@@ -57,8 +57,25 @@ npm run dev        # API: http://127.0.0.1:4000/api · Web: http://localhost:517
 | `VITE_APP_TITLE` | `Sơ đồ vườn hồng` | Tiêu đề ứng dụng |
 | `VITE_API_URL` | `/api` | Đường dẫn API mà giao diện gọi |
 | `VITE_API_PROXY_TARGET` | `http://127.0.0.1:4000` | Vite chuyển tiếp `/api` tới đây khi chạy dev |
+| `VITE_DATA_MODE` | `api` | `api`: gọi máy chủ · `local`: lưu dữ liệu trong trình duyệt (không cần máy chủ) |
+| `VITE_BASE_PATH` | `/` | Đường dẫn gốc khi triển khai (GitHub Pages: `/garden-map/`) |
 
 > Không đặt bí mật trong `client/.env` — mọi biến `VITE_*` đều lộ ra trình duyệt.
+
+## GitHub Pages
+
+Bản trực tuyến: **https://brllnt999.github.io/garden-map/**
+
+- Mỗi lần đẩy lên nhánh `main`, workflow [`.github/workflows/pages.yml`](.github/workflows/pages.yml) tự build giao diện với `VITE_DATA_MODE=local` và triển khai lên Pages.
+- GitHub Pages chỉ phục vụ file tĩnh nên **không có máy chủ API**: dữ liệu lưu trong trình duyệt (localStorage) của từng máy.
+- Dùng nút **Sao lưu** để tải file `.json` về và **Khôi phục** để nạp lại (ví dụ chuyển sang máy khác). Nút **Dữ liệu mẫu** xoá hết và nạp lại vườn mẫu.
+
+Thử bản Pages ngay trên máy:
+
+```bash
+VITE_DATA_MODE=local VITE_BASE_PATH=/garden-map/ npm run build
+npx vite preview client --outDir dist --base /garden-map/
+```
 
 ## API chính
 

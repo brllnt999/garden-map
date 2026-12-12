@@ -4,6 +4,16 @@ import { env } from './env';
 import { GardenMap, type Selection } from './components/GardenMap';
 import { Garden3D } from './components/Garden3D';
 import { FEATURE_LABEL, STATUS_LABEL, isLine } from './theme';
+import { exportData, importData, resetData } from './localApi';
+
+function downloadBackup() {
+  const blob = new Blob([exportData()], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `vuon-hong-${new Date().toISOString().slice(0, 10)}.json`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
 
 type Tool = 'select' | 'plant' | FeatureType;
 const TOOLS: [Tool, string][] = [
@@ -108,7 +118,27 @@ export default function App() {
           ))}
         </div>
         <label className="check"><input type="checkbox" checked={showLabels} onChange={(e) => setShowLabels(e.target.checked)} /> Hiện nhãn</label>
+        {env.dataMode === 'local' && (
+          <div className="seg backup" title="Dữ liệu đang lưu trong trình duyệt này">
+            <button onClick={downloadBackup}>⬇️ Sao lưu</button>
+            <label className="file-btn">⬆️ Khôi phục
+              <input type="file" accept="application/json,.json" hidden onChange={async (e) => {
+                const file = e.target.files?.[0];
+                e.target.value = '';
+                if (!file) return;
+                if (!confirm('Thay toàn bộ dữ liệu hiện tại bằng file này?')) return;
+                run(async () => { importData(await file.text()); setSelection(null); });
+              }} />
+            </label>
+            <button onClick={() => confirm('Xoá hết và nạp lại dữ liệu mẫu?') && run(async () => { resetData(); setSelection(null); })}>
+              ↺ Dữ liệu mẫu
+            </button>
+          </div>
+        )}
       </div>
+      {env.dataMode === 'local' && (
+        <p className="muted small">💾 Dữ liệu được lưu ngay trong trình duyệt này. Hãy bấm "Sao lưu" thường xuyên để không mất dữ liệu.</p>
+      )}
       {isLine(tool as FeatureType) && (
         <p className="drawing">
           Bấm lần lượt các ô để vẽ {tool === 'ditch' ? 'mương' : 'lối đi'} ({draft.length} điểm).{' '}

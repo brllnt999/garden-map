@@ -1,4 +1,5 @@
 import { env } from './env';
+import { localApi } from './localApi';
 
 export type PlantStatus = 'healthy' | 'sick' | 'dormant' | 'dead';
 
@@ -29,7 +30,7 @@ async function req<T>(path: string, init?: RequestInit): Promise<T> {
   return res.status === 204 ? (undefined as T) : res.json();
 }
 
-export const api = {
+const httpApi = {
   gardens: () => req<{ id: number; name: string }[]>('/gardens'),
   garden: (id: number) => req<Garden>(`/gardens/${id}`),
   varieties: () => req<Variety[]>('/varieties'),
@@ -46,3 +47,6 @@ export const api = {
   logCare:(id: number, action: string, note?: string) =>
     req(`/plants/${id}/care`, { method: 'POST', body: JSON.stringify({ action, note }) }),
 };
+
+/** Nguồn dữ liệu đang dùng, chọn theo VITE_DATA_MODE. */
+export const api: typeof httpApi = env.dataMode === 'local' ? localApi : httpApi;
